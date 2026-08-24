@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Vimala E — Computer Science and Engineering student, Full Stack Developer portfolio. Java, Web Development, MySQL, React, Node.js.">
+<meta name="author" content="Vimala E">
+<title>Vimala E — Portfolio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c5ce7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'/%3E%3Cpolyline points='8 6 2 12 8 18'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06060b;
+  --bg2:#0a0a14;
+  --card:rgba(255,255,255,.03);
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.16);
+  --text:#eaeaf2;
+  --muted:#9a9ab0;
+  --primary:#6c5ce7;
+  --primary-soft:rgba(108,92,231,.18);
+  --teal:#00cec9;
+  --pink:#fd79a8;
+  --yellow:#fdcb6e;
+  --blue:#74b9ff;
+  --green:#55efc4;
+  --red:#ff7675;
+  --font-head:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --radius:18px;
+  --nav-h:74px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-weight:300;
+  line-height:1.65;
+  overflow-x:hidden;
+  min-height:100vh;
+  cursor:none;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(108,92,231,.14), transparent 60%),
+    radial-gradient(700px 500px at 95% 15%, rgba(0,206,201,.07), transparent 60%),
+    radial-gradient(800px 700px at 50% 115%, rgba(253,121,168,.06), transparent 60%);
+}
+::selection{background:rgba(108,92,231,.45);color:#fff}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),#4834d4);border-radius:99px}
+
+canvas#bg-canvas{position:fixed;inset:0;z-index:1;pointer-events:none;display:block}
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 20%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 20%,transparent 75%);
+}
+
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor-dot{width:7px;height:7px;background:var(--primary);box-shadow:0 0 12px rgba(108,92,231,.9)}
+.cursor-ring{width:38px;height:38px;border:1.5px solid rgba(108,92,231,.65);transition:width .25s ease,height .25s ease,border-color .25s ease,background .25s ease}
+body.cursor-hover .cursor-ring{width:62px;height:62px;border-color:rgba(0,206,201,.85);background:rgba(108,92,231,.08)}
+body.cursor-click .cursor-ring{width:46px;height:46px}
+
+.loader{position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .7s ease,visibility .7s ease}
+.loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-ring{width:74px;height:74px;border-radius:50%;border:3px solid rgba(108,92,231,.15);border-top-color:var(--primary);animation:spin 1s linear infinite;position:relative}
+.loader-ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px solid transparent;border-bottom-color:var(--teal);animation:spin 1.6s linear infinite reverse,pulseRing 2s ease-in-out infinite}
+.loader-text{font-family:var(--font-head);letter-spacing:.4em;font-size:.72rem;text-transform:uppercase;color:var(--muted)}
+.loader-text span{color:var(--primary)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseRing{0%,100%{transform:scale(.94);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(18px,4vw,56px);
+  transition:background .35s ease,box-shadow .35s ease,border-color .35s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(6,6,11,.78);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-color:var(--border);
+  box-shadow:0 12px 44px rgba(0,0,0,.55),0 1px 0 rgba(108,92,231,.22) inset;
+}
+.logo{display:flex;align-items:center;gap:11px;font-family:var(--font-head);font-weight:700;font-size:1.12rem;color:var(--text);text-decoration:none;cursor:none}
+.logo-badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),#4834d4);box-shadow:0 6px 22px rgba(108,92,231,.45)}
+.logo-badge svg{width:21px;height:21px;stroke:#fff}
+.logo b{color:var(--primary)}
+.nav-links{display:flex;align-items:center;gap:6px;list-style:none}
+.nav-link{
+  position:relative;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:11px;
+  font-size:.86rem;color:var(--muted);text-decoration:none;cursor:none;
+  transition:color .25s,background .25s,transform .25s;font-family:var(--font-head);letter-spacing:.02em;
+}
+.nav-link svg{width:15px;height:15px;stroke:currentColor}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.05);transform:translateY(-2px)}
+.nav-link.active{color:#fff;background:var(--primary-soft);box-shadow:0 0 0 1px rgba(108,92,231,.35),0 6px 18px rgba(108,92,231,.22)}
+.nav-cta{margin-left:10px;padding:10px 19px !important;background:linear-gradient(135deg,var(--primary),#8b7cf0);color:#fff !important;border-radius:12px;font-weight:500}
+.nav-cta:hover{box-shadow:0 10px 28px rgba(108,92,231,.5)}
+.hamburger{display:none;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--border);place-items:center;cursor:none}
+.hamburger svg{width:22px;height:22px;stroke:var(--text)}
+
+.mobile-menu{
+  position:fixed;top:0;right:0;bottom:0;z-index:120;width:min(320px,84vw);
+  background:rgba(10,10,20,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-left:1px solid var(--border);
+  transform:translateX(105%);transition:transform .45s cubic-bezier(.22,1,.36,1);
+  padding:96px 28px 32px;display:flex;flex-direction:column;gap:6px;
+}
+body.nav-open .mobile-menu{transform:translateX(0)}
+.mobile-menu a{
+  display:flex;align-items:center;gap:13px;padding:15px 17px;border-radius:14px;text-decoration:none;
+  color:var(--muted);font-family:var(--font-head);font-size:1rem;border:1px solid transparent;transition:.25s;cursor:none;
+}
+.mobile-menu a svg{width:19px;height:19px;stroke:currentColor}
+.mobile-menu a:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.mobile-menu a.active{color:#fff;background:var(--primary-soft);border-color:rgba(108,92,231,.35)}
+.menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.35s;cursor:none}
+body.nav-open .menu-backdrop{opacity:1;visibility:visible}
+.menu-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;cursor:none}
+.menu-close svg{width:19px;height:19px;stroke:var(--text)}
+
+main{position:relative;z-index:2;padding-top:var(--nav-h)}
+.container{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,4vw,40px)}
+
+.page{display:none}
+.page.active{display:block;animation:pageIn .75s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{
+  0%{opacity:0;transform:perspective(1400px) rotateY(-7deg) translateZ(-90px) translateY(34px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:perspective(1400px) rotateY(0) translateZ(0) translateY(0)}
+}
+
+.depth-wrap{perspective:800px}
+.sec-tag{font-family:'Space Grotesk',monospace;color:var(--teal);font-size:.95rem;letter-spacing:.08em;display:block;margin-bottom:8px}
+.sec-title{font-family:var(--font-head);font-size:clamp(1.9rem,4vw,2.9rem);font-weight:700;line-height:1.12;transform:translateZ(20px)}
+.sec-title em{font-style:normal;color:var(--primary)}
+.sec-sub{color:var(--muted);max-width:640px;margin-top:12px;font-size:.98rem}
+.sec-head{margin-bottom:clamp(30px,4vw,52px)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:14px;
+  font-family:var(--font-head);font-weight:500;font-size:.95rem;text-decoration:none;border:none;cursor:none;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease,border-color .3s ease;
+  will-change:transform;
+}
+.btn svg{width:17px;height:17px;stroke:currentColor;transition:transform .3s}
+.btn:hover svg{transform:translateX(4px)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#8b7cf0);color:#fff;box-shadow:0 8px 26px rgba(108,92,231,.35)}
+.btn-primary:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 44px rgba(108,92,231,.55)}
+.btn-ghost{background:rgba(255,255,255,.03);color:var(--text);border:1px solid var(--border-strong)}
+.btn-ghost:hover{transform:translateY(-4px);border-color:var(--teal);box-shadow:0 14px 34px rgba(0,206,201,.18)}
+.btn-sm{padding:10px 20px;font-size:.83rem;border-radius:11px}
+
+.glass{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  position:relative;overflow:hidden;
+}
+.glass::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;
+  background:
+    radial-gradient(420px 200px at 20% 0%, rgba(108,92,231,.14), transparent 70%),
+    radial-gradient(300px 160px at 90% 100%, rgba(0,206,201,.09), transparent 70%);
+}
+.glass:hover::after{opacity:1}
+
+.tilt{transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out,box-shadow .3s ease,border-color .3s ease}
+.tilt:hover{border-color:var(--border-strong);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+
+.hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(28px,5vw,64px);align-items:center;width:100%}
+.hello-pill{
+  display:inline-flex;align-items:center;gap:9px;padding:8px 17px;border-radius:99px;
+  background:rgba(85,239,196,.07);border:1px solid rgba(85,239,196,.25);color:var(--green);
+  font-family:var(--font-head);font-size:.8rem;letter-spacing:.06em;margin-bottom:22px;
+}
+.hello-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hero-name{
+  font-family:var(--font-head);font-weight:700;line-height:1.02;
+  font-size:clamp(2.9rem,7.5vw,5.4rem);letter-spacing:-.02em;
+}
+.hero-name .grad{
+  background:linear-gradient(100deg,#a29bfe 0%,var(--primary) 35%,var(--pink) 70%,var(--yellow) 105%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.type-line{margin-top:18px;font-family:var(--font-head);font-size:clamp(1.05rem,2.6vw,1.55rem);font-weight:500;color:var(--muted);min-height:1.6em}
+.type-word{color:var(--teal)}
+.caret{display:inline-block;width:3px;height:1.05em;background:var(--primary);vertical-align:-.15em;margin-left:3px;animation:blink 1s steps(1) infinite}
+.hero-bio{margin-top:20px;color:var(--muted);max-width:520px;font-size:1.01rem}
+.hero-actions{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap}
+.hero-socials{display:flex;gap:13px;margin-top:34px}
+.soc-btn{
+  width:47px;height:47px;border-radius:13px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:none;
+  transition:transform .3s,color .3s,border-color .3s,box-shadow .3s;
+}
+.soc-btn svg{width:20px;height:20px}
+.soc-btn:hover{transform:translateY(-5px) rotate(4deg);color:#fff;border-color:var(--primary);box-shadow:0 12px 28px rgba(108,92,231,.3)}
+.soc-btn.linkedin:hover{border-color:var(--blue);box-shadow:0 12px 28px rgba(116,185,255,.25)}
+.soc-btn.mail:hover{border-color:var(--pink);box-shadow:0 12px 28px rgba(253,121,168,.25)}
+.soc-btn.phone:hover{border-color:var(--green);box-shadow:0 12px 28px rgba(85,239,196,.25)}
+
+.cube-stage{display:flex;justify-content:center;perspective:900px}
+.cube-scene{width:clamp(170px,20vw,230px);aspect-ratio:1;animation:floaty 7s ease-in-out infinite}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:cubeSpin 16s linear infinite}
+.cube-face{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:clamp(1.5rem,2.4vw,2rem);
+  border:1px solid rgba(108,92,231,.5);border-radius:14px;color:#c4bbff;
+  background:linear-gradient(135deg,rgba(108,92,231,.1),rgba(108,92,231,.03));
+  backdrop-filter:blur(3px);box-shadow:0 0 34px rgba(108,92,231,.22) inset;
+  text-shadow:0 0 20px rgba(162,155,254,.9);
+}
+.cf-front{transform:rotateY(0deg) translateZ(calc(clamp(170px,20vw,230px)/2))}
+.cf-back{transform:rotateY(180deg) translateZ(calc(clamp(170px,20vw,230px)/2));color:var(--teal);border-color:rgba(0,206,201,.45)}
+.cf-right{transform:rotateY(90deg) translateZ(calc(clamp(170px,20vw,230px)/2));color:var(--pink);border-color:rgba(253,121,168,.45)}
+.cf-left{transform:rotateY(-90deg) translateZ(calc(clamp(170px,20vw,230px)/2));color:var(--yellow);border-color:rgba(253,203,110,.45)}
+.cf-top{transform:rotateX(90deg) translateZ(calc(clamp(170px,20vw,230px)/2));color:var(--blue);border-color:rgba(116,185,255,.45)}
+.cf-bottom{transform:rotateX(-90deg) translateZ(calc(clamp(170px,20vw,230px)/2));color:var(--green);border-color:rgba(85,239,196,.45)}
+@keyframes cubeSpin{
+  0%{transform:rotateX(-16deg) rotateY(0deg)}
+  100%{transform:rotateX(-16deg) rotateY(360deg)}
+}
+@keyframes floaty{
+  0%,100%{transform:translateY(0) rotateX(0deg) rotateY(0deg)}
+  50%{transform:translateY(-16px) rotateX(2.5deg) rotateY(-2.5deg)}
+}
+.scroll-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;font-family:var(--font-head)}
+.mouse-shape{width:24px;height:38px;border:1.5px solid var(--border-strong);border-radius:14px;position:relative}
+.mouse-shape::after{content:"";position:absolute;top:7px;left:50%;width:3px;height:8px;border-radius:3px;background:var(--primary);transform:translateX(-50%);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,12px)}}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(30px,4vw,54px)}
+.stat-card{padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.stat-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:10px}
+.stat-icon svg{width:22px;height:22px}
+.stat-num{font-family:var(--font-head);font-size:clamp(1.7rem,3vw,2.3rem);font-weight:700;line-height:1}
+.stat-label{color:var(--muted);font-size:.82rem;letter-spacing:.04em}
+
+.marquee-section{padding:clamp(26px,3.5vw,42px) 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;background:rgba(255,255,255,.014)}
+.marquee{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.marquee:hover{animation-play-state:paused}
+.marquee-track{display:flex;align-items:center;gap:44px;padding-right:44px}
+.marquee-item{display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-weight:600;letter-spacing:.14em;font-size:.88rem;color:var(--muted);white-space:nowrap}
+.marquee-item i{width:7px;height:7px;border-radius:50%;display:inline-block}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.preview-card{padding:28px;display:flex;flex-direction:column;gap:14px;min-height:230px}
+.preview-top{display:flex;justify-content:space-between;align-items:flex-start}
+.folder-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center}
+.folder-icon svg{width:24px;height:24px}
+.preview-card h3{font-family:var(--font-head);font-size:1.18rem;font-weight:600}
+.preview-card p{color:var(--muted);font-size:.9rem;flex:1}
+.tech-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--font-head);font-size:.72rem;letter-spacing:.05em;padding:5px 12px;border-radius:99px;border:1px solid var(--border-strong);color:var(--muted)}
+.center-cta{display:flex;justify-content:center;margin-top:38px}
+
+.cta-band{margin:clamp(40px,6vw,80px) 0 0;padding:clamp(36px,5vw,58px);text-align:center;position:relative}
+.cta-band h2{font-family:var(--font-head);font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:700;line-height:1.2}
+.cta-band p{color:var(--muted);margin:12px auto 28px;max-width:520px}
+.cta-band .glow-orb{position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none}
+.orb-a{background:var(--primary);top:-120px;left:8%}
+.orb-b{background:var(--teal);bottom:-140px;right:6%}
+
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,48px);align-items:start}
+.bio-card{padding:clamp(26px,3.4vw,40px)}
+.bio-card p{color:var(--muted);margin-bottom:16px}
+.bio-card p strong{color:var(--text);font-weight:500}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.info-item{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid var(--border);display:flex;gap:13px;align-items:center;transition:border-color .3s,transform .3s}
+.info-item:hover{border-color:var(--border-strong);transform:translateY(-3px)}
+.info-item svg{width:19px;height:19px;flex-shrink:0}
+.info-item .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-family:var(--font-head)}
+.info-item .v{font-size:.88rem;color:var(--text);word-break:break-word}
+.info-item a{color:inherit;text-decoration:none;cursor:none}
+.edu-stack{display:flex;flex-direction:column;gap:18px}
+.edu-card{padding:28px;display:flex;gap:18px}
+.edu-icon{width:52px;height:52px;border-radius:15px;flex-shrink:0;display:grid;place-items:center}
+.edu-icon svg{width:25px;height:25px}
+.edu-card h3{font-family:var(--font-head);font-size:1.06rem;font-weight:600;line-height:1.3}
+.edu-card .meta{color:var(--muted);font-size:.83rem;margin-top:5px}
+.edu-score{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;font-family:var(--font-head);font-size:.82rem;font-weight:600}
+.edu-score svg{width:15px;height:15px}
+.coursework-card{margin-top:22px;padding:28px}
+.coursework-card h3{font-family:var(--font-head);font-size:1.02rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.coursework-card h3 svg{width:19px;height:19px;stroke:var(--yellow)}
+.coursework-chips{display:flex;flex-wrap:wrap;gap:10px}
+.cw-chip{padding:8px 16px;border-radius:11px;font-size:.8rem;color:var(--text);background:rgba(253,203,110,.05);border:1px solid rgba(253,203,110,.2);transition:.3s;font-family:var(--font-head);letter-spacing:.02em}
+.cw-chip:hover{background:rgba(253,203,110,.13);transform:translateY(-3px);box-shadow:0 8px 20px rgba(253,203,110,.12)}
+
+.skills-layout{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.skill-cat{padding:30px;display:flex;flex-direction:column;gap:22px}
+.skill-cat-head{display:flex;align-items:center;gap:15px}
+.skill-cat-icon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex-shrink:0}
+.skill-cat-icon svg{width:25px;height:25px}
+.skill-cat h3{font-family:var(--font-head);font-size:1.15rem;font-weight:600}
+.skill-cat .cat-sub{font-size:.78rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;font-family:var(--font-head)}
+.bar{display:flex;flex-direction:column;gap:8px}
+.bar-head{display:flex;justify-content:space-between;font-size:.87rem}
+.bar-head .pct{font-family:var(--font-head);font-weight:600;font-size:.8rem}
+.bar-track{height:8px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;position:relative}
+.bar-fill{
+  height:100%;width:0;border-radius:99px;position:relative;
+  background:linear-gradient(90deg,var(--bc),var(--bc));
+  opacity:.92;
+  box-shadow:0 0 14px var(--bc);
+  transition:width 1.4s cubic-bezier(.22,1,.36,1);
+}
+.bar.in .bar-fill{width:var(--w)}
+.bar-fill::after{content:"";position:absolute;top:0;left:0;right:0;height:55%;background:rgba(255,255,255,.22);border-radius:99px}
+.soft-skills{margin-top:26px;padding:28px}
+.soft-skills h3{font-family:var(--font-head);font-size:1.02rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.soft-skills h3 svg{width:19px;height:19px;stroke:var(--green)}
+
+.projects-list{display:flex;flex-direction:column;gap:26px}
+.project-card{padding:clamp(26px,3.5vw,40px);display:grid;grid-template-columns:auto 1fr auto;gap:clamp(18px,3vw,34px);align-items:start}
+.project-num{font-family:var(--font-head);font-weight:700;font-size:clamp(1.6rem,3vw,2.4rem);opacity:.16;letter-spacing:-.03em}
+.project-body h3{font-family:var(--font-head);font-size:clamp(1.2rem,2.4vw,1.55rem);font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.badge-team{font-size:.66rem;font-family:var(--font-head);font-weight:600;letter-spacing:.1em;padding:4px 11px;border-radius:99px;background:rgba(0,206,201,.09);border:1px solid rgba(0,206,201,.3);color:var(--teal);text-transform:uppercase}
+.project-body p{color:var(--muted);margin:12px 0 18px;max-width:640px}
+.highlight-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.highlight-list li{display:flex;gap:11px;align-items:flex-start;font-size:.91rem;color:var(--muted)}
+.highlight-list li svg{width:16px;height:16px;flex-shrink:0;margin-top:4px}
+.project-side{display:flex;flex-direction:column;gap:14px;align-items:flex-end;min-width:150px}
+
+.timeline-wrap{position:relative;max-width:860px;margin:0 auto}
+.timeline-wrap::before{content:"";position:absolute;left:26px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--primary),var(--teal),transparent);opacity:.5}
+.timeline-item{position:relative;padding:0 0 34px 74px}
+.timeline-dot{
+  position:absolute;left:12px;top:6px;width:30px;height:30px;border-radius:50%;
+  background:var(--bg2);border:2px solid var(--td,var(--primary));display:grid;place-items:center;
+  box-shadow:0 0 18px var(--td,var(--primary));z-index:2;
+}
+.timeline-dot i{width:9px;height:9px;border-radius:50%;background:var(--td,var(--primary));animation:blink 2.2s infinite}
+.timeline-card{padding:clamp(24px,3vw,34px)}
+.tl-date{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.76rem;letter-spacing:.08em;color:var(--tc,var(--primary));background:rgba(255,255,255,.04);border:1px solid var(--border-strong);padding:6px 14px;border-radius:99px;margin-bottom:14px}
+.tl-date svg{width:13px;height:13px;stroke:currentColor}
+.timeline-card h3{font-family:var(--font-head);font-size:1.25rem;font-weight:600}
+.timeline-card .org{color:var(--teal);font-size:.9rem;font-weight:500;margin:4px 0 14px;font-family:var(--font-head)}
+.timeline-card .loc{color:var(--muted);font-size:.8rem}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.cert-card{padding:26px;display:flex;flex-direction:column;gap:12px}
+.cert-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center}
+.cert-icon svg{width:22px;height:22px}
+.cert-card h3{font-family:var(--font-head);font-size:1rem;font-weight:600;line-height:1.35}
+.cert-org{color:var(--muted);font-size:.83rem}
+.cert-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:.73rem;color:var(--muted);font-family:var(--font-head)}
+.cert-year{color:var(--cc,var(--primary));font-weight:600}
+.achieve-card{margin-top:26px;padding:clamp(26px,3.5vw,38px);display:flex;gap:22px;align-items:flex-start;border-color:rgba(253,203,110,.28)}
+.achieve-card .trophy{width:58px;height:58px;border-radius:16px;flex-shrink:0;display:grid;place-items:center;background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)}
+.achieve-card .trophy svg{width:27px;height:27px;stroke:var(--yellow)}
+.achieve-card h3{font-family:var(--font-head);font-size:1.2rem;font-weight:600}
+.achieve-card p{color:var(--muted);font-size:.93rem;margin-top:8px}
+
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,44px);align-items:start}
+.contact-links{display:flex;flex-direction:column;gap:16px}
+.contact-link{padding:21px 23px;display:flex;align-items:center;gap:17px;text-decoration:none;color:var(--text)}
+.cl-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;transition:transform .35s}
+.contact-link:hover .cl-icon{transform:scale(1.12) rotate(-6deg)}
+.cl-icon svg{width:22px;height:22px}
+.cl-text .k{font-size:.67rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-family:var(--font-head)}
+.cl-text .v{font-size:.92rem;word-break:break-all}
+.cl-arrow{margin-left:auto;opacity:0;transform:translateX(-8px);transition:.3s}
+.cl-arrow svg{width:17px;height:17px;stroke:currentColor}
+.contact-link:hover .cl-arrow{opacity:1;transform:translateX(0)}
+.form-shell{padding:clamp(26px,3.5vw,40px)}
+.form-shell h3{font-family:var(--font-head);font-size:1.3rem;font-weight:600;margin-bottom:6px}
+.form-shell>p{color:var(--muted);font-size:.9rem;margin-bottom:26px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.field label{font-family:var(--font-head);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field label b{color:var(--pink)}
+.field input,.field textarea{
+  width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:13px;
+  padding:14px 17px;color:var(--text);font-family:var(--font-body);font-size:.94rem;outline:none;
+  transition:border-color .3s,box-shadow .3s,background .3s;resize:vertical;cursor:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(108,92,231,.14);background:rgba(108,92,231,.04)}
+.field.error input,.field.error textarea{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,118,117,.1)}
+.err-msg{font-size:.74rem;color:var(--red);display:none}
+.field.error .err-msg{display:block}
+.form-submit{width:100%;justify-content:center;margin-top:6px}
+
+.toast-zone{position:fixed;bottom:26px;right:26px;z-index:9000;display:flex;flex-direction:column;gap:12px;max-width:min(380px,86vw)}
+.toast{
+  display:flex;align-items:flex-start;gap:13px;padding:16px 19px;border-radius:15px;
+  background:rgba(12,12,22,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--tt,var(--primary));box-shadow:0 18px 50px rgba(0,0,0,.6);
+  animation:toastIn .45s cubic-bezier(.22,1,.36,1);font-size:.89rem;line-height:1.45;
+}
+.toast.out{animation:toastOut .4s forwards}
+.toast svg{width:20px;height:20px;stroke:var(--tt,var(--primary));flex-shrink:0;margin-top:1px}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+
+footer{position:relative;z-index:2;border-top:1px solid var(--border);background:rgba(6,6,11,.6);backdrop-filter:blur(12px)}
+.footer-inner{max-width:1180px;margin:0 auto;padding:34px clamp(18px,4vw,40px);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-inner p{color:var(--muted);font-size:.82rem}
+.footer-inner p b{color:var(--primary);font-weight:600}
+.footer-links{display:flex;gap:20px}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:.82rem;font-family:var(--font-head);transition:color .25s;cursor:none}
+.footer-links a:hover{color:var(--teal)}
+
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.reveal-left{opacity:0;transform:translateX(-44px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.reveal-right{opacity:0;transform:translateX(44px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.visible{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+@media (min-width:1440px){
+  .container{max-width:1260px}
+  .hero-name{font-size:5.8rem}
+}
+@media (max-width:1023px){
+  .hero-grid{grid-template-columns:1fr}
+  .cube-stage{order:-1;justify-content:flex-start;padding-bottom:10px}
+  .about-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .skills-layout{grid-template-columns:1fr}
+  .project-card{grid-template-columns:auto 1fr}
+  .project-side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}
+}
+@media (max-width:767px){
+  .nav-links{display:none}
+  .hamburger{display:grid}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .project-card{grid-template-columns:1fr}
+  .project-num{display:none}
+  .form-row{grid-template-columns:1fr}
+  .timeline-wrap::before{left:18px}
+  .timeline-item{padding-left:58px}
+  .timeline-dot{left:3px}
+  .info-grid{grid-template-columns:1fr}
+}
+@media (max-width:599px) and (orientation:landscape){
+  .hero{min-height:auto;padding:40px 0 70px}
+  .scroll-hint{display:none}
+  .cube-scene{width:120px}
+}
+@media (max-width:479px){
+  :root{--radius:15px}
+  .hero-name{font-size:2.55rem}
+  .btn{padding:13px 22px;width:100%;justify-content:center}
+  .hero-actions{flex-direction:column}
+  .stats-row{grid-template-columns:1fr 1fr;gap:12px}
+  .stat-card{padding:20px 16px}
+  .preview-grid{grid-template-columns:1fr}
+  .edu-card{flex-direction:column}
+  .achieve-card{flex-direction:column}
+  .container{padding:26px 16px}
+}
+@media (max-width:359px){
+  html{font-size:14px}
+  .logo span.logo-txt{display:none}
+  .stats-row{grid-template-columns:1fr}
+  .toast-zone{left:12px;right:12px;bottom:12px}
+}
+@media (hover:none) and (pointer:coarse){
+  body{cursor:auto}
+  .cursor-dot,.cursor-ring{display:none}
+  a,button,input,textarea,select,label{cursor:pointer}
+}
+@media print{
+  body{background:#fff;color:#000}
+  canvas#bg-canvas,.bg-grid,.cursor-dot,.cursor-ring,.loader,.nav,.mobile-menu,.menu-backdrop,.scroll-hint,.marquee-section,.cta-band,.toast-zone,footer,.cube-stage,.form-shell{display:none !important}
+  .page{display:block !important;page-break-after:always}
+  .glass,.tilt{border:1px solid #ccc;background:#fff}
+  .reveal,.reveal-left,.reveal-right{opacity:1;transform:none}
+  main{padding-top:20px}
+  .sec-title,.hero-name{color:#000;-webkit-text-fill-color:#000}
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">VIMALA<span>.</span>E — LOADING</div>
+</div>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-grid"></div>
+
+<nav class="nav" id="nav">
+  <a href="#home" class="logo" data-page="home" aria-label="Vimala E home">
+    <span class="logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+    <span class="logo-txt">vimala<b>.e()</b></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" class="nav-link active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+    <li><a href="#about" class="nav-link" data-page="about"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>About</a></li>
+    <li><a href="#skills" class="nav-link" data-page="skills"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Skills</a></li>
+    <li><a href="#projects" class="nav-link" data-page="projects"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Projects</a></li>
+    <li><a href="#experience" class="nav-link" data-page="experience"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Experience</a></li>
+    <li><a href="#contact" class="nav-link nav-cta" data-page="contact"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Hire Me</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+  </button>
+</nav>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<aside class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+  <button class="menu-close" id="menuClose" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <a href="#home" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+  <a href="#about" data-page="about"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>About</a>
+  <a href="#skills" data-page="skills"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Skills</a>
+  <a href="#projects" data-page="projects"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Projects</a>
+  <a href="#experience" data-page="experience"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Experience</a>
+  <a href="#contact" data-page="contact"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact</a>
+</aside>
+
+<main id="app">
+
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="hello-pill reveal visible"><span class="dot"></span>OPEN TO INTERNSHIPS &amp; OPPORTUNITIES</span>
+        <h1 class="hero-name">Hi, I'm <span class="grad">Vimala&nbsp;E</span><br><span style="font-size:.42em;font-weight:500;color:var(--muted)">I craft things for the web.</span></h1>
+        <div class="type-line">&gt;&nbsp;<span class="type-word" id="typeWord"></span><span class="caret"></span></div>
+        <p class="hero-bio">Motivated <strong style="color:var(--text);font-weight:500">Computer Science &amp; Engineering</strong> student at Erode Sengunthar Engineering College with a strong foundation in programming, data structures, algorithms and software development — turning theory into real-world projects.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary" data-page="projects">View My Work <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="#contact" class="btn btn-ghost" data-page="contact">Get In Touch <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+        </div>
+        <div class="hero-socials">
+          <a class="soc-btn linkedin" href="https://www.linkedin.com/in/vimala-e-758b2b2a3" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+          </a>
+          <a class="soc-btn mail" href="mailto:vimalaelangovan99@gmail.com" aria-label="Send an email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+          <a class="soc-btn phone" href="tel:+916379053255" aria-label="Call Vimala">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </a>
+          <a class="soc-btn" href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub profile">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 5 18.3 5.3 18.3 5.3c.7 1.6.3 2.8.2 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="cube-stage reveal-right visible d2">
+        <div class="cube-scene">
+          <div class="cube">
+            <div class="cube-face cf-front">&lt;/&gt;</div>
+            <div class="cube-face cf-back">{ }</div>
+            <div class="cube-face cf-right">SQL</div>
+            <div class="cube-face cf-left">Java</div>
+            <div class="cube-face cf-top">B.E CSE</div>
+            <div class="cube-face cf-bottom">2027</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint"><div class="mouse-shape"></div>SCROLL</div>
+  </div>
+
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-card glass tilt reveal">
+        <span class="stat-icon" style="background:rgba(85,239,196,.09);border:1px solid rgba(85,239,196,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#55efc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+        <span class="stat-num" data-target="8.6" data-decimals="1" data-suffix="+">0</span>
+        <span class="stat-label">Current CGPA</span>
+      </div>
+      <div class="stat-card glass tilt reveal d1">
+        <span class="stat-icon" style="background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></span>
+        <span class="stat-num" data-target="4" data-suffix="">0</span>
+        <span class="stat-label">Workshops &amp; Symposia</span>
+      </div>
+      <div class="stat-card glass tilt reveal d2">
+        <span class="stat-icon" style="background:rgba(116,185,255,.09);border:1px solid rgba(116,185,255,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+        <span class="stat-num" data-target="1" data-suffix="">0</span>
+        <span class="stat-label">Industry Internship</span>
+      </div>
+      <div class="stat-card glass tilt reveal d3">
+        <span class="stat-icon" style="background:rgba(253,121,168,.09);border:1px solid rgba(253,121,168,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+        <span class="stat-num" data-target="10" data-suffix="+">0</span>
+        <span class="stat-label">Tools &amp; Technologies</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee">
+      <div class="marquee-track" id="marqueeTrackA"></div>
+      <div class="marquee-track" id="marqueeTrackB"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// featured_work</span>
+      <h2 class="sec-title">Things I've <em>Built</em></h2>
+    </div>
+    <div class="preview-grid">
+      <article class="preview-card glass tilt reveal">
+        <div class="preview-top">
+          <span class="folder-icon" style="background:rgba(108,92,231,.1);border:1px solid rgba(108,92,231,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#a29bfe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+        </div>
+        <h3>Alumni Network Platform</h3>
+        <p>A full-stack platform connecting current students with alumni for mentorship, referrals and career guidance — built as a team project.</p>
+        <div class="tech-chips"><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">MongoDB</span></div>
+      </article>
+      <article class="preview-card glass tilt reveal d1">
+        <div class="preview-top">
+          <span class="folder-icon" style="background:rgba(0,206,201,.09);border:1px solid rgba(0,206,201,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        </div>
+        <h3>Personal Portfolio Website</h3>
+        <p>This very site — a single-file SPA with an interactive Three.js scene, custom cursor, tilt physics and hash routing. Zero frameworks.</p>
+        <div class="tech-chips"><span class="chip">JavaScript</span><span class="chip">Three.js r128</span><span class="chip">CSS 3D</span><span class="chip">HTML5</span></div>
+      </article>
+      <article class="preview-card glass tilt reveal d2" style="border-style:dashed;align-items:center;justify-content:center;text-align:center">
+        <span class="folder-icon" style="background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        <h3>More Coming Soon</h3>
+        <p>New experiments in Java and full-stack development are in the pipeline. Stay tuned.</p>
+      </article>
+    </div>
+    <div class="center-cta reveal">
+      <a href="#projects" class="btn btn-ghost" data-page="projects">See All Projects <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <section class="cta-band glass reveal">
+      <span class="glow-orb orb-a"></span>
+      <span class="glow-orb orb-b"></span>
+      <h2>Have an idea?<br>Let's build something <span style="color:var(--primary)">together</span>.</h2>
+      <p>I'm actively looking for internships and collaborative projects in web development and software engineering.</p>
+      <a href="#contact" class="btn btn-primary" data-page="contact">Start a Conversation <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a>
+    </section>
+  </div>
+</section>
+
+<section class="page" id="about">
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// about_me</span>
+      <h2 class="sec-title">Engineering student,<br><em>builder</em> at heart.</h2>
+    </div>
+    <div class="about-grid">
+      <div>
+        <div class="bio-card glass tilt reveal-left">
+          <p>Hello! I'm <strong>Vimala E</strong>, a Computer Science and Engineering undergraduate at <strong>Erode Sengunthar Engineering College</strong>, Erode, Tamil Nadu (Class of 2027).</p>
+          <p>I have a strong foundation in <strong>programming, data structures, algorithms and software development</strong>. I'm passionate about building efficient, scalable solutions and applying theoretical knowledge to real-world projects.</p>
+          <p>From a full-stack alumni network platform to deep-learning workshops, I'm always learning something new. Right now I'm seeking opportunities to grow as a <strong>software engineer</strong> and contribute to innovative, technology-driven teams.</p>
+          <div class="info-grid">
+            <div class="info-item"><svg viewBox="0 0 24 24" fill="none" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div><div class="k">Name</div><div class="v">Vimala E</div></div></div>
+            <div class="info-item"><a href="https://www.google.com/maps/search/?api=1&amp;query=Erode%2C+Tamil+Nadu%2C+India" target="_blank" rel="noopener" style="display:flex;gap:13px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex-shrink:0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><span class="k" style="display:block">Location</span><span class="v" style="display:block;border-bottom:1px dashed rgba(0,206,201,.5)">Erode, Tamil Nadu</span></span></a></div>
+            <div class="info-item"><a href="mailto:vimalaelangovan99@gmail.com" style="display:flex;gap:13px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span><span class="k" style="display:block">Email</span><span class="v" style="display:block;font-size:.78rem">vimalaelangovan99@gmail.com</span></span></a></div>
+            <div class="info-item"><a href="tel:+916379053255" style="display:flex;gap:13px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#55efc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex-shrink:0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span><span class="k" style="display:block">Phone</span><span class="v" style="display:block">+91 63790 53255</span></span></a></div>
+            <div class="info-item"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><div><div class="k">Languages</div><div class="v">Tamil, English</div></div></div>
+            <div class="info-item"><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><div><div class="k">Hobby</div><div class="v">Listening to Music</div></div></div>
+            <div class="info-item"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div><div class="k">Status</div><div class="v">Open to Internships</div></div></div>
+            <div class="info-item"><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><div class="k">Graduation</div><div class="v">2027</div></div></div>
+          </div>
+        </div>
+        <div class="coursework-card glass reveal d2">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Key Coursework</h3>
+          <div class="coursework-chips">
+            <span class="cw-chip">Data Structures</span><span class="cw-chip">Algorithms</span><span class="cw-chip">OOP</span><span class="cw-chip">DBMS</span><span class="cw-chip">Operating Systems</span><span class="cw-chip">Computer Networks</span><span class="cw-chip">Software Engineering</span><span class="cw-chip">Web Technologies</span>
+          </div>
+        </div>
+      </div>
+      <div class="edu-stack">
+        <article class="edu-card glass tilt reveal-right">
+          <span class="edu-icon" style="background:rgba(108,92,231,.1);border:1px solid rgba(108,92,231,.35)"><svg viewBox="0 0 24 24" fill="none" stroke="#a29bfe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+          <div>
+            <h3>B.E. Computer Science &amp; Engineering</h3>
+            <div class="meta">Erode Sengunthar Engineering College<br>2023 – 2027 · Erode, Tamil Nadu</div>
+            <span class="edu-score" style="background:rgba(85,239,196,.08);border:1px solid rgba(85,239,196,.3);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>CGPA 8.6+</span>
+          </div>
+        </article>
+        <article class="edu-card glass tilt reveal-right d1">
+          <span class="edu-icon" style="background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+          <div>
+            <h3>Higher Secondary (HSC)</h3>
+            <div class="meta">Government Higher Secondary School<br>2022 – 2023 · Kolathupalayam</div>
+            <span class="edu-score" style="background:rgba(253,203,110,.08);border:1px solid rgba(253,203,110,.3);color:var(--yellow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>75%</span>
+          </div>
+        </article>
+        <article class="edu-card glass tilt reveal-right d2">
+          <span class="edu-icon" style="background:rgba(253,121,168,.09);border:1px solid rgba(253,121,168,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+          <div>
+            <h3>Career Objective</h3>
+            <p class="meta" style="margin-top:8px;line-height:1.7">To grow as a software engineer by building efficient, scalable solutions and contributing to innovative technology-driven teams.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="skills">
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// tech_stack</span>
+      <h2 class="sec-title">Skills &amp; <em>Expertise</em></h2>
+      <p class="sec-sub">A toolkit built through coursework, workshops and hands-on project experience — always leveling up.</p>
+    </div>
+    <div class="skills-layout">
+      <article class="skill-cat glass tilt reveal">
+        <div class="skill-cat-head">
+          <span class="skill-cat-icon" style="background:rgba(116,185,255,.09);border:1px solid rgba(116,185,255,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+          <div><h3>Programming Languages</h3><span class="cat-sub">Core Logic Layer</span></div>
+        </div>
+        <div class="bar" style="--bc:#74b9ff"><div class="bar-head"><span>Java</span><span class="pct" style="color:#74b9ff">85%</span></div><div class="bar-track"><div class="bar-fill" style="--w:85%"></div></div></div>
+        <div class="bar" style="--bc:#74b9ff"><div class="bar-head"><span>JavaScript</span><span class="pct" style="color:#74b9ff">80%</span></div><div class="bar-track"><div class="bar-fill" style="--w:80%"></div></div></div>
+        <div class="bar" style="--bc:#74b9ff"><div class="bar-head"><span>SQL / MySQL</span><span class="pct" style="color:#74b9ff">75%</span></div><div class="bar-track"><div class="bar-fill" style="--w:75%"></div></div></div>
+      </article>
+      <article class="skill-cat glass tilt reveal d1">
+        <div class="skill-cat-head">
+          <span class="skill-cat-icon" style="background:rgba(108,92,231,.1);border:1px solid rgba(108,92,231,.35)"><svg viewBox="0 0 24 24" fill="none" stroke="#a29bfe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+          <div><h3>Frontend Development</h3><span class="cat-sub">User Interfaces</span></div>
+        </div>
+        <div class="bar" style="--bc:#6c5ce7"><div class="bar-head"><span>HTML5</span><span class="pct" style="color:#a29bfe">90%</span></div><div class="bar-track"><div class="bar-fill" style="--w:90%"></div></div></div>
+        <div class="bar" style="--bc:#6c5ce7"><div class="bar-head"><span>CSS3</span><span class="pct" style="color:#a29bfe">85%</span></div><div class="bar-track"><div class="bar-fill" style="--w:85%"></div></div></div>
+        <div class="bar" style="--bc:#6c5ce7"><div class="bar-head"><span>React Fundamentals</span><span class="pct" style="color:#a29bfe">70%</span></div><div class="bar-track"><div class="bar-fill" style="--w:70%"></div></div></div>
+      </article>
+      <article class="skill-cat glass tilt reveal d2">
+        <div class="skill-cat-head">
+          <span class="skill-cat-icon" style="background:rgba(0,206,201,.09);border:1px solid rgba(0,206,201,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+          <div><h3>Backend &amp; Databases</h3><span class="cat-sub">Server Side</span></div>
+        </div>
+        <div class="bar" style="--bc:#00cec9"><div class="bar-head"><span>Node.js</span><span class="pct" style="color:#00cec9">70%</span></div><div class="bar-track"><div class="bar-fill" style="--w:70%"></div></div></div>
+        <div class="bar" style="--bc:#00cec9"><div class="bar-head"><span>Express.js</span><span class="pct" style="color:#00cec9">70%</span></div><div class="bar-track"><div class="bar-fill" style="--w:70%"></div></div></div>
+        <div class="bar" style="--bc:#00cec9"><div class="bar-head"><span>MongoDB</span><span class="pct" style="color:#00cec9">68%</span></div><div class="bar-track"><div class="bar-fill" style="--w:68%"></div></div></div>
+      </article>
+      <article class="skill-cat glass tilt reveal d3">
+        <div class="skill-cat-head">
+          <span class="skill-cat-icon" style="background:rgba(253,121,168,.09);border:1px solid rgba(253,121,168,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+          <div><h3>Computer Science Core</h3><span class="cat-sub">Foundations</span></div>
+        </div>
+        <div class="bar" style="--bc:#fd79a8"><div class="bar-head"><span>Data Structures</span><span class="pct" style="color:#fd79a8">80%</span></div><div class="bar-track"><div class="bar-fill" style="--w:80%"></div></div></div>
+        <div class="bar" style="--bc:#fd79a8"><div class="bar-head"><span>Algorithms</span><span class="pct" style="color:#fd79a8">75%</span></div><div class="bar-track"><div class="bar-fill" style="--w:75%"></div></div></div>
+        <div class="bar" style="--bc:#fd79a8"><div class="bar-head"><span>OOP Concepts</span><span class="pct" style="color:#fd79a8">82%</span></div><div class="bar-track"><div class="bar-fill" style="--w:82%"></div></div></div>
+      </article>
+    </div>
+    <div class="soft-skills glass reveal d2">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Also Bringing</h3>
+      <div class="coursework-chips">
+        <span class="cw-chip">Team Collaboration</span><span class="cw-chip">Problem Solving</span><span class="cw-chip">Responsive Design</span><span class="cw-chip">REST API Integration</span><span class="cw-chip">Database Management</span><span class="cw-chip">Quick Learning</span><span class="cw-chip">Git Basics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="projects">
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// project_archive</span>
+      <h2 class="sec-title">Selected <em>Projects</em></h2>
+      <p class="sec-sub">Real applications solving real problems — designed, built and shipped with modern stacks.</p>
+    </div>
+    <div class="projects-list">
+      <article class="project-card glass tilt reveal">
+        <div class="project-num">01</div>
+        <div class="project-body">
+          <h3>Alumni Network Platform <span class="badge-team">Team Project</span></h3>
+          <p>A full-stack web platform that bridges current students with college alumni — enabling mentorship connections, career guidance and knowledge sharing across graduating batches.</p>
+          <ul class="highlight-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Developed using React, Node.js, Express and MongoDB to connect students and alumni on one platform</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Built RESTful API endpoints with Express for user profiles, connections and interactions</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Designed responsive UI components in React with a reusable, maintainable architecture</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Modeled flexible document schemas in MongoDB and collaborated as a team using Git workflows</li>
+          </ul>
+        </div>
+        <div class="project-side">
+          <div class="tech-chips" style="justify-content:flex-end"><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">MongoDB</span></div>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>Source</a>
+        </div>
+      </article>
+      <article class="project-card glass tilt reveal d1">
+        <div class="project-num">02</div>
+        <div class="project-body">
+          <h3>Personal Portfolio Website</h3>
+          <p>The immersive single-page application you're browsing right now — engineered from scratch in one HTML file with no frameworks or build tools.</p>
+          <ul class="highlight-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Interactive Three.js scene with 24 floating geometric shapes, particle field and pulsing connection lines</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Custom SPA hash router, IntersectionObserver-driven reveals and animated skill meters</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>CSS 3D tilt physics, rotating code cube, custom cursor and fully responsive down to 360px</li>
+          </ul>
+        </div>
+        <div class="project-side">
+          <div class="tech-chips" style="justify-content:flex-end"><span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">JavaScript</span><span class="chip">Three.js</span></div>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>Source</a>
+        </div>
+      </article>
+    </div>
+    <section class="cta-band glass reveal" style="margin-top:clamp(36px,5vw,64px)">
+      <span class="glow-orb orb-a"></span>
+      <span class="glow-orb orb-b"></span>
+      <h2>Want the full walkthrough?</h2>
+      <p>I love talking through architecture decisions and lessons learned from these builds.</p>
+      <a href="#contact" class="btn btn-primary" data-page="contact">Ask Me Anything <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </section>
+  </div>
+</section>
+
+<section class="page" id="experience">
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// experience_log</span>
+      <h2 class="sec-title">Experience &amp; <em>Journey</em></h2>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-item reveal-left" style="--td:#00cec9">
+        <span class="timeline-dot"><i></i></span>
+        <article class="timeline-card glass tilt" style="--tc:#00cec9">
+          <span class="tl-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>SEP 2024 – OCT 2024</span>
+          <h3>Full Stack Development Intern</h3>
+          <div class="org">Duo Dev Technologies · Erode, Tamil Nadu</div>
+          <ul class="highlight-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Developed and maintained responsive web applications using both front-end and back-end technologies</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Collaborated with the team to integrate APIs, manage databases and improve overall application performance</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Gained hands-on exposure to real production workflows, debugging practices and agile teamwork</li>
+          </ul>
+        </article>
+      </div>
+      <div class="timeline-item reveal-left" style="--td:#74b9ff">
+        <span class="timeline-dot"><i></i></span>
+        <article class="timeline-card glass tilt" style="--tc:#74b9ff">
+          <span class="tl-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>2023 – PRESENT</span>
+          <h3>B.E. Computer Science &amp; Engineering</h3>
+          <div class="org">Erode Sengunthar Engineering College · CGPA 8.6+</div>
+          <ul class="highlight-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Building strong foundations in DSA, DBMS, operating systems and software engineering</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Active participant in national-level symposiums and technical workshops across Tamil Nadu</li>
+          </ul>
+        </article>
+      </div>
+      <div class="timeline-item reveal-left" style="--td:#fdcb6e;padding-bottom:6px">
+        <span class="timeline-dot"><i></i></span>
+        <article class="timeline-card glass tilt" style="--tc:#fdcb6e">
+          <span class="tl-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>2022 – 2023</span>
+          <h3>Higher Secondary Education (HSC)</h3>
+          <div class="org">Government Higher Secondary School · Kolathupalayam — 75%</div>
+          <p class="loc">Completed higher secondary with Mathematics, Physics, Chemistry and Computer Science.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="sec-head depth-wrap reveal" style="margin-top:clamp(44px,6vw,72px)">
+      <span class="sec-tag">// certifications</span>
+      <h2 class="sec-title">Workshops &amp; <em>Certifications</em></h2>
+    </div>
+    <div class="cert-grid">
+      <article class="cert-card glass tilt reveal" style="--cc:#fdcb6e">
+        <span class="cert-icon" style="background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></svg></span>
+        <h3>Workshop on Deep Learning</h3>
+        <div class="cert-org">Bannari Amman Institute of Technology</div>
+        <div class="cert-meta"><span class="cert-year">2024</span><span>ID: On Request</span></div>
+      </article>
+      <article class="cert-card glass tilt reveal d1" style="--cc:#00cec9">
+        <span class="cert-icon" style="background:rgba(0,206,201,.09);border:1px solid rgba(0,206,201,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#00cec9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></span>
+        <h3>Workshop on AI &amp; ML</h3>
+        <div class="cert-org">Sree Sakthi Engineering College</div>
+        <div class="cert-meta"><span class="cert-year">2024</span><span>ID: On Request</span></div>
+      </article>
+      <article class="cert-card glass tilt reveal d2" style="--cc:#74b9ff">
+        <span class="cert-icon" style="background:rgba(116,185,255,.09);border:1px solid rgba(116,185,255,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+        <h3>Embedded App Dev — Arduino &amp; AVR</h3>
+        <div class="cert-org">Karpagam College of Engineering</div>
+        <div class="cert-meta"><span class="cert-year">2023</span><span>ID: On Request</span></div>
+      </article>
+      <article class="cert-card glass tilt reveal d3" style="--cc:#fd79a8">
+        <span class="cert-icon" style="background:rgba(253,121,168,.09);border:1px solid rgba(253,121,168,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></span>
+        <h3>National Symposium — Cloud Computing</h3>
+        <div class="cert-org">Kongu Engineering College</div>
+        <div class="cert-meta"><span class="cert-year">2024</span><span>NATIONAL LEVEL</span></div>
+      </article>
+    </div>
+
+    <article class="achieve-card glass reveal d2">
+      <span class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></span>
+      <div>
+        <h3>National-Level Symposium Presenter</h3>
+        <p>Participated in the National Level Symposium on "Overview of Cloud Computing" at Kongu Engineering College — presenting and discussing cloud architectures alongside students from institutions across the state. Complemented by hands-on workshops in Deep Learning, AI/ML and embedded systems with Arduino &amp; AVR microcontrollers.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="contact">
+  <div class="container">
+    <div class="sec-head depth-wrap reveal">
+      <span class="sec-tag">// contact_me</span>
+      <h2 class="sec-title">Let's build the <em>future</em>.</h2>
+      <p class="sec-sub">Whether it's an internship opportunity, a project collaboration, or just a tech conversation — my inbox is always open.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-links">
+        <a class="contact-link glass tilt reveal-left" href="mailto:vimalaelangovan99@gmail.com">
+          <span class="cl-icon" style="background:rgba(253,121,168,.09);border:1px solid rgba(253,121,168,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fd79a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+          <span class="cl-text"><span class="k">Email</span><br><span class="v">vimalaelangovan99@gmail.com</span></span>
+          <span class="cl-arrow" style="color:#fd79a8"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a class="contact-link glass tilt reveal-left d1" href="tel:+916379053255">
+          <span class="cl-icon" style="background:rgba(85,239,196,.09);border:1px solid rgba(85,239,196,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#55efc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+          <span class="cl-text"><span class="k">Phone</span><br><span class="v">+91 63790 53255</span></span>
+          <span class="cl-arrow" style="color:#55efc4"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a class="contact-link glass tilt reveal-left d2" href="https://www.linkedin.com/in/vimala-e-758b2b2a3" target="_blank" rel="noopener">
+          <span class="cl-icon" style="background:rgba(116,185,255,.09);border:1px solid rgba(116,185,255,.3)"><svg viewBox="0 0 24 24" fill="#74b9ff"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>
+          <span class="cl-text"><span class="k">LinkedIn</span><br><span class="v">linkedin.com/in/vimala-e-758b2b2a3</span></span>
+          <span class="cl-arrow" style="color:#74b9ff"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a class="contact-link glass tilt reveal-left d3" href="https://www.google.com/maps/search/?api=1&amp;query=Erode%2C+Tamil+Nadu%2C+India" target="_blank" rel="noopener">
+          <span class="cl-icon" style="background:rgba(253,203,110,.09);border:1px solid rgba(253,203,110,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="cl-text"><span class="k">Location</span><br><span class="v">Erode, Tamil Nadu, India</span></span>
+          <span class="cl-arrow" style="color:#fdcb6e"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+      </div>
+      <div class="form-shell glass tilt reveal-right" id="formShell">
+        <h3>Send a Message</h3>
+        <p>Fill this in and your email app will open with everything pre-filled — no backend needed.</p>
+        <form id="contactForm" novalidate>
+          <div class="form-row">
+            <div class="field" id="f-name">
+              <label for="cf-name">Your Name <b>*</b></label>
+              <input type="text" id="cf-name" name="name" placeholder="Jane Doe" autocomplete="name">
+              <span class="err-msg">Please enter your name.</span>
+            </div>
+            <div class="field" id="f-email">
+              <label for="cf-email">Your Email <b>*</b></label>
+              <input type="email" id="cf-email" name="email" placeholder="jane@example.com" autocomplete="email">
+              <span class="err-msg">Please enter a valid email address.</span>
+            </div>
+          </div>
+          <div class="field" id="f-subject">
+            <label for="cf-subject">Subject <b>*</b></label>
+            <input type="text" id="cf-subject" name="subject" placeholder="Internship opportunity / Project idea...">
+            <span class="err-msg">Please add a subject.</span>
+          </div>
+          <div class="field" id="f-message">
+            <label for="cf-message">Message <b>*</b></label>
+            <textarea id="cf-message" name="message" rows="5" placeholder="Tell me about the role, project or idea..."></textarea>
+            <span class="err-msg">Please write a short message (at least 10 characters).</span>
+          </div>
+          <button type="submit" class="btn btn-primary form-submit">Send Message <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>&copy; <span id="year"></span> <b>Vimala E</b> — Crafted with vanilla JS, CSS 3D &amp; Three.js</p>
+    <div class="footer-links">
+      <a href="#home" data-page="home">Home</a>
+      <a href="#projects" data-page="projects">Projects</a>
+      <a href="#experience" data-page="experience">Experience</a>
+      <a href="mailto:vimalaelangovan99@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-zone" id="toastZone"></div>
+
+<script>
+(function(){
+"use strict";
+
+var loader=document.getElementById('loader');
+window.addEventListener('load',function(){
+  setTimeout(function(){loader.classList.add('hide');},650);
+});
+setTimeout(function(){loader.classList.add('hide');},4000);
+
+document.getElementById('year').textContent=new Date().getFullYear();
+
+var finePointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+if(finePointer){
+  var dot=document.getElementById('cursorDot');
+  var ring=document.getElementById('cursorRing');
+  var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  document.addEventListener('mousemove',function(e){
+    mx=e.clientX;my=e.clientY;
+    dot.style.left=mx+'px';dot.style.top=my+'px';
+  });
+  document.addEventListener('mousedown',function(){document.body.classList.add('cursor-click');});
+  document.addEventListener('mouseup',function(){document.body.classList.remove('cursor-click');});
+  (function cursorLoop(){
+    rx+=(mx-rx)*0.16;ry+=(my-ry)*0.16;
+    ring.style.left=rx+'px';ring.style.top=ry+'px';
+    requestAnimationFrame(cursorLoop);
+  })();
+  var hoverSel='a,button,input,textarea,[data-page],.tilt,.soc-btn';
+  document.addEventListener('mouseover',function(e){
+    if(e.target.closest(hoverSel))document.body.classList.add('cursor-hover');
+  });
+  document.addEventListener('mouseout',function(e){
+    if(e.target.closest(hoverSel))document.body.classList.remove('cursor-hover');
+  });
+}else{
+  document.getElementById('cursorDot').style.display='none';
+  document.getElementById('cursorRing').style.display='none';
+}
+
+(function initThree(){
+  if(!window.THREE)return;
+  var canvas=document.getElementById('bg-canvas');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(innerWidth,innerHeight);
+
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x06060b,0.05);
+
+  var camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100);
+  camera.position.set(0,0,17);
+
+  scene.add(new THREE.AmbientLight(0x8888ff,0.55));
+
+  var lightColors=[0x6c5ce7,0x00cec9];
+  var orbitLights=[];
+  for(var li=0;li<2;li++){
+    var pl=new THREE.PointLight(lightColors[li],1.5,60);
+    pl.userData={phase:li*Math.PI,speed:0.35+li*0.12,radius:11-li*2,yBase:li*4-2};
+    scene.add(pl);orbitLights.push(pl);
+  }
+
+  var palette=[0x6c5ce7,0x00cec9,0xfd79a8,0xfdcb6e,0x74b9ff,0x55efc4];
+  var geoMakers=[
+    function(s){return new THREE.IcosahedronGeometry(s,0);},
+    function(s){return new THREE.OctahedronGeometry(s,0);},
+    function(s){return new THREE.TetrahedronGeometry(s,0);},
+    function(s){return new THREE.TorusGeometry(s*0.7,s*0.28,10,22);},
+    function(s){return new THREE.BoxGeometry(s,s,s);},
+    function(s){return new THREE.DodecahedronGeometry(s,0);},
+    function(s){return new THREE.TorusKnotGeometry(s*0.55,s*0.2,60,10);},
+    function(s){return new THREE.ConeGeometry(s*0.8,s*1.6,4);}
+  ];
+  var shapes=[];
+  for(var i=0;i<24;i++){
+    var g=geoMakers[i%geoMakers.length](1+Math.random()*1.1);
+    var color=palette[i%palette.length];
+    var mesh;
+    if(Math.random()<0.65){
+      mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:color,wireframe:true,transparent:true,opacity:0.26+Math.random()*0.12}));
+    }else{
+      mesh=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:color,emissive:new THREE.Color(color).multiplyScalar(0.35),shininess:70,transparent:true,opacity:0.85}));
+    }
+    mesh.position.set((Math.random()-0.5)*30,(Math.random()-0.5)*18,(Math.random()-0.5)*14-2);
+    mesh.scale.setScalar(0.55+Math.random()*0.9);
+    mesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
+    mesh.userData={
+      rot:{x:(Math.random()-0.5)*0.012,y:(Math.random()-0.5)*0.014,z:(Math.random()-0.5)*0.01},
+      driftAmp:0.5+Math.random()*1.4,
+      driftSpeed:0.25+Math.random()*0.5,
+      phase:Math.random()*Math.PI*2,
+      baseY:mesh.position.y
+    };
+    scene.add(mesh);shapes.push(mesh);
+  }
+
+  var P_COUNT=120;
+  var positions=new Float32Array(P_COUNT*3);
+  var colorsArr=new Float32Array(P_COUNT*3);
+  var basePos=[];
+  var tmpColor=new THREE.Color();
+  for(var p=0;p<P_COUNT;p++){
+    var bx=(Math.random()-0.5)*34,by=(Math.random()-0.5)*20,bz=(Math.random()-0.5)*16-2;
+    basePos.push([bx,by,bz]);
+    positions[p*3]=bx;positions[p*3+1]=by;positions[p*3+2]=bz;
+    tmpColor.setHex(palette[p%palette.length]);
+    colorsArr[p*3]=tmpColor.r;colorsArr[p*3+1]=tmpColor.g;colorsArr[p*3+2]=tmpColor.b;
+  }
+  var pGeo=new THREE.BufferGeometry();
+  pGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  pGeo.setAttribute('color',new THREE.BufferAttribute(colorsArr,3));
+  var particles=new THREE.Points(pGeo,new THREE.PointsMaterial({size:0.14,vertexColors:true,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+  scene.add(particles);
+
+  var LINES=50,lineObjs=[];
+  for(var l=0;l<LINES;l++){
+    var lg=new THREE.BufferGeometry();
+    lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+    var lm=new THREE.LineBasicMaterial({color:palette[l%palette.length],transparent:true,opacity:0.12});
+    var line=new THREE.Line(lg,lm);
+    line.userData={a:Math.floor(Math.random()*P_COUNT),b:Math.floor(Math.random()*P_COUNT),phase:Math.random()*Math.PI*2};
+    scene.add(line);lineObjs.push(line);
+  }
+
+  var ringA=new THREE.Mesh(new THREE.TorusGeometry(11.5,0.025,8,140),new THREE.MeshBasicMaterial({color:0x6c5ce7,transparent:true,opacity:0.16}));
+  var ringB=new THREE.Mesh(new THREE.TorusGeometry(13.5,0.02,8,140),new THREE.MeshBasicMaterial({color:0x00cec9,transparent:true,opacity:0.12}));
+  ringA.rotation.x=Math.PI/2.4;ringB.rotation.x=Math.PI/1.8;ringB.rotation.y=Math.PI/6;
+  scene.add(ringA);scene.add(ringB);
+
+  var mouseNX=0,mouseNY=0;
+  document.addEventListener('mousemove',function(e){
+    mouseNX=(e.clientX/innerWidth)*2-1;
+    mouseNY=(e.clientY/innerHeight)*2-1;
+  });
+
+  window.addEventListener('resize',function(){
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+
+  var clock=new THREE.Clock();
+  var pAttr=pGeo.attributes.position;
+  (function animate(){
+    requestAnimationFrame(animate);
+    var t=clock.getElapsedTime();
+
+    for(var s=0;s<shapes.length;s++){
+      var m=shapes[s],u=m.userData;
+      m.rotation.x+=u.rot.x;m.rotation.y+=u.rot.y;m.rotation.z+=u.rot.z;
+      m.position.y=u.baseY+Math.sin(t*u.driftSpeed+u.phase)*u.driftAmp;
+    }
+    for(var q=0;q<P_COUNT;q++){
+      pAttr.array[q*3]=basePos[q][0]+Math.sin(t*0.4+q*0.35)*0.5;
+      pAttr.array[q*3+1]=basePos[q][1]+Math.sin(t*0.6+q*0.5)*0.8;
+      pAttr.array[q*3+2]=basePos[q][2]+Math.cos(t*0.3+q*0.25)*0.4;
+    }
+    pAttr.needsUpdate=true;
+
+    for(var k=0;k<lineObjs.length;k++){
+      var lo=lineObjs[k],lu=lo.userData,arr=lo.geometry.attributes.position.array;
+      arr[0]=pAttr.array[lu.a*3];arr[1]=pAttr.array[lu.a*3+1];arr[2]=pAttr.array[lu.a*3+2];
+      arr[3]=pAttr.array[lu.b*3];arr[4]=pAttr.array[lu.b*3+1];arr[5]=pAttr.array[lu.b*3+2];
+      lo.geometry.attributes.position.needsUpdate=true;
+      lo.material.opacity=0.04+Math.abs(Math.sin(t*0.8+lu.phase))*0.22;
+    }
+
+    for(var o=0;o<orbitLights.length;o++){
+      var ol=orbitLights[o],od=ol.userData;
+      ol.position.set(Math.cos(t*od.speed+od.phase)*od.radius,od.yBase+Math.sin(t*0.5+od.phase)*2,Math.sin(t*od.speed+od.phase)*od.radius);
+    }
+
+    ringA.rotation.z=t*0.06;ringB.rotation.z=-t*0.045;
+
+    camera.position.x+=((mouseNX*1.6)-camera.position.x)*0.03;
+    camera.position.y+=((-mouseNY*1.1)-camera.position.y)*0.03;
+    camera.lookAt(scene.position);
+
+    renderer.render(scene,camera);
+  })();
+})();
+
+var pages=[].slice.call(document.querySelectorAll('.page'));
+var VALID=['home','about','skills','projects','experience','contact'];
+
+function syncNav(id){
+  [].slice.call(document.querySelectorAll('.nav-link')).forEach(function(a){a.classList.toggle('active',a.dataset.page===id);});
+  [].slice.call(document.querySelectorAll('.mobile-menu a')).forEach(function(a){a.classList.toggle('active',a.dataset.page===id);});
+}
+
+function show(id,pushHash){
+  if(VALID.indexOf(id)===-1)id='home';
+  var target=document.getElementById(id);
+  if(!target){syncNav(id);return;}
+  if(!target.classList.contains('active')){
+    pages.forEach(function(pg){pg.classList.remove('active');});
+    target.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  syncNav(id);
+  closeMenu();
+  if(pushHash!==false&&history.replaceState)history.replaceState(null,'','#'+id);
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-page]');
+  if(!t)return;
+  e.preventDefault();
+  show(t.dataset.page);
+});
+
+window.addEventListener('hashchange',function(){
+  show(location.hash.replace('#','')||'home',false);
+});
+
+show(location.hash.replace('#','')||'home',false);
+
+var hamburger=document.getElementById('hamburger');
+var menuCloseBtn=document.getElementById('menuClose');
+var backdrop=document.getElementById('menuBackdrop');
+function openMenu(){document.body.classList.add('nav-open');}
+function closeMenu(){document.body.classList.remove('nav-open');}
+if(hamburger)hamburger.addEventListener('click',openMenu);
+if(menuCloseBtn)menuCloseBtn.addEventListener('click',closeMenu);
+if(backdrop)backdrop.addEventListener('click',closeMenu);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+
+var nav=document.getElementById('nav');
+window.addEventListener('scroll',function(){
+  nav.classList.toggle('scrolled',window.scrollY>30);
+},{passive:true});
+
+if(finePointer){
+  [].slice.call(document.querySelectorAll('.tilt')).forEach(function(el){
+    el.addEventListener('mousemove',function(ev){
+      var r=el.getBoundingClientRect();
+      var px=(ev.clientX-r.left)/r.width-0.5;
+      var py=(ev.clientY-r.top)/r.height-0.5;
+      el.style.transform='perspective(800px) rotateX('+(-py*7).toFixed(2)+'deg) rotateY('+(px*7).toFixed(2)+'deg) translateZ(8px)';
+    });
+    el.addEventListener('mouseleave',function(){el.style.transform='';});
+  });
+}
+
+if('IntersectionObserver' in window){
+  var revealIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('visible');revealIO.unobserve(en.target);}
+    });
+  },{threshold:0.12});
+  [].slice.call(document.querySelectorAll('.reveal,.reveal-left,.reveal-right')).forEach(function(el){revealIO.observe(el);});
+
+  var barIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.closest('.bar').classList.add('in');barIO.unobserve(en.target);}
+    });
+  },{threshold:0.4});
+  [].slice.call(document.querySelectorAll('.bar-track')).forEach(function(el){barIO.observe(el);});
+
+  var numIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var el=en.target;numIO.unobserve(el);
+      var target=parseFloat(el.dataset.target)||0;
+      var dec=parseInt(el.dataset.decimals,10)||0;
+      var suffix=el.dataset.suffix||'';
+      var start=null,dur=1600;
+      function step(ts){
+        if(!start)start=ts;
+        var prog=Math.min((ts-start)/dur,1);
+        var eased=1-Math.pow(1-prog,3);
+        el.textContent=(target*eased).toFixed(dec)+suffix;
+        if(prog<1)requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  },{threshold:0.5});
+  [].slice.call(document.querySelectorAll('.stat-num')).forEach(function(el){numIO.observe(el);});
+}else{
+  [].slice.call(document.querySelectorAll('.reveal,.reveal-left,.reveal-right')).forEach(function(el){el.classList.add('visible');});
+  [].slice.call(document.querySelectorAll('.bar')).forEach(function(el){el.classList.add('in');});
+  [].slice.call(document.querySelectorAll('.stat-num')).forEach(function(el){
+    el.textContent=(parseFloat(el.dataset.target)||0).toFixed(parseInt(el.dataset.decimals,10)||0)+(el.dataset.suffix||'');
+  });
+}
+
+var marqueeItems=[
+  {t:'JAVA',c:'#74b9ff'},{t:'HTML5',c:'#fd79a8'},{t:'CSS3',c:'#6c5ce7'},{t:'JAVASCRIPT',c:'#fdcb6e'},
+  {t:'REACT',c:'#00cec9'},{t:'NODE.JS',c:'#55efc4'},{t:'EXPRESS',c:'#6c5ce7'},{t:'MONGODB',c:'#55efc4'},
+  {t:'MYSQL',c:'#74b9ff'},{t:'DS & ALGO',c:'#fd79a8'},{t:'OOP',c:'#00cec9'},{t:'GIT',c:'#fdcb6e'}
+];
+function buildMarquee(host){
+  host.innerHTML=marqueeItems.map(function(it){
+    return '<span class="marquee-item"><i style="background:'+it.c+';box-shadow:0 0 10px '+it.c+'"></i>'+it.t+'</span>';
+  }).join('');
+}
+buildMarquee(document.getElementById('marqueeTrackA'));
+buildMarquee(document.getElementById('marqueeTrackB'));
+
+(function typewriter(){
+  var words=['Full Stack Developer','Java Programmer','Problem Solver','CS Undergrad 27'];
+  var el=document.getElementById('typeWord');
+  var wi=0,ci=0,deleting=false;
+  function tick(){
+    var word=words[wi];
+    if(!deleting){
+      ci++;el.textContent=word.slice(0,ci);
+      if(ci===word.length){deleting=true;setTimeout(tick,1900);return;}
+      setTimeout(tick,75);
+    }else{
+      ci--;el.textContent=word.slice(0,ci);
+      if(ci===0){deleting=false;wi=(wi+1)%words.length;setTimeout(tick,350);return;}
+      setTimeout(tick,38);
+    }
+  }
+  tick();
+})();
+
+var toastZone=document.getElementById('toastZone');
+var ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+var ICON_ERR='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+var ICON_INFO='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+function toast(msg,type){
+  type=type||'info';
+  var colors={success:'#55efc4',error:'#fd79a8',info:'#6c5ce7'};
+  var icons={success:ICON_OK,error:ICON_ERR,info:ICON_INFO};
+  var t=document.createElement('div');
+  t.className='toast';
+  t.style.setProperty('--tt',colors[type]||colors.info);
+  t.innerHTML=(icons[type]||ICON_INFO)+'<span>'+msg+'</span>';
+  toastZone.appendChild(t);
+  setTimeout(function(){
+    t.classList.add('out');
+    setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},420);
+  },3600);
+}
+
+var contactForm=document.getElementById('contactForm');
+var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function setErr(fieldId,bad){
+  var f=document.getElementById(fieldId);
+  if(f)f.classList.toggle('error',!!bad);
+  return !!bad;
+}
+
+contactForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('cf-name').value.trim();
+  var email=document.getElementById('cf-email').value.trim();
+  var subject=document.getElementById('cf-subject').value.trim();
+  var message=document.getElementById('cf-message').value.trim();
+
+  var bad=false;
+  bad=setErr('f-name',name.length===0)||bad;
+  bad=setErr('f-email',!emailRe.test(email))||bad;
+  bad=setErr('f-subject',subject.length===0)||bad;
+  bad=setErr('f-message',message.length<10)||bad;
+
+  if(bad){
+    toast('Please fix the highlighted fields before sending.','error');
+    return;
+  }
+
+  var mailSubject=encodeURIComponent('[Portfolio] '+subject+' — '+name);
+  var mailBody=encodeURIComponent(
+    'Name: '+name+'\n'+
+    'Email: '+email+'\n\n'+
+    'Message:\n'+message+'\n\n'+
+    '— Sent from vimala.e() portfolio'
+  );
+
+  toast('Message validated. Opening your email app...','success');
+  contactForm.reset();
+  ['f-name','f-email','f-subject','f-message'].forEach(function(id){setErr(id,false);});
+  setTimeout(function(){
+    window.location.href='mailto:vimalaelangovan99@gmail.com?subject='+mailSubject+'&body='+mailBody;
+  },900);
+});
+
+})();
+</script>
+</body>
+</html>
